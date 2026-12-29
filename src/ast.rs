@@ -2132,7 +2132,14 @@ where
             | NestedName::UnqualifiedExplicitObject(ref p, ref name, _) => {
                 ctx.push_demangle_node(DemangleNodeType::NestedName);
                 if let Some(p) = p.as_ref() {
-                    p.demangle(ctx, scope)?;
+                    {
+                        // The prefix may be a substitution for a type that is
+                        // itself a nested name, which must not consume the
+                        // inner types (such as a reference) that belong to
+                        // this whole nested name.
+                        inner_barrier!(ctx);
+                        p.demangle(ctx, scope)?;
+                    }
                     ctx.write_str("::")?;
                 }
                 name.demangle(ctx, scope)?;
@@ -2140,7 +2147,11 @@ where
             }
             NestedName::Template(_, _, ref p) | NestedName::TemplateExplicitObject(ref p, _) => {
                 ctx.is_template_prefix_in_nested_name = true;
-                p.demangle(ctx, scope)?;
+                {
+                    // As above, the prefix must not consume our inner types.
+                    inner_barrier!(ctx);
+                    p.demangle(ctx, scope)?;
+                }
                 ctx.is_template_prefix_in_nested_name = false;
             }
         }
