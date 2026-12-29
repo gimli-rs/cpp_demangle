@@ -20,7 +20,10 @@ Released YYYY/MM/DD
 
 ## Fixed
 
-* TODO (or remove section if none)
+* A pointer, reference or cv-qualifier on a type whose nested name starts with
+  a substitution for another nested-name type is now printed after the whole
+  name, e.g. `llvm::MachineFunction::Delegate*` instead of
+  `llvm::MachineFunction*::Delegate`.
 
 ## Security
 

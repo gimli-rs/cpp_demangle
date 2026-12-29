@@ -722,6 +722,22 @@ demangles!(
     "decltype(auto) std::__1::__apply_tuple_impl[abi:ne190107]<DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&, >(DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&, std::__1::__tuple_indices<()...>)"
 );
 
+// A reference to a type nested in a substituted nested-name type applies to
+// the whole name, not to its prefix.
+demangles!(_ZN1VIN1n1AEE1gIRNS1_1BEEEvv, "void V<n::A>::g<n::A::B&>()");
+demangles!(
+    _Z2k3N1m1WIiEERNS1_1ZIcEE,
+    "k3(m::W<int>, m::W<int>::Z<char>&)"
+);
+demangles!(
+    _ZN4llvm21RAIIDelegateInstallerC1ERNS_15MachineFunctionEPNS1_8DelegateE,
+    "llvm::RAIIDelegateInstaller::RAIIDelegateInstaller(llvm::MachineFunction&, llvm::MachineFunction::Delegate*)"
+);
+demangles!(
+    _ZNK5clang9ModuleMap13resolveExportEPNS_6ModuleERKNS1_20UnresolvedExportDeclEb,
+    "clang::ModuleMap::resolveExport(clang::Module*, clang::Module::UnresolvedExportDecl const&, bool) const"
+);
+
 demangles!(
     _ZN2DB5Field6createIcEEvPKS1_m,
     "void DB::Field::create<char>(DB::Field::create const*, unsigned long)"
