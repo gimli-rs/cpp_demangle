@@ -719,7 +719,15 @@ demangles!(
 
 demangles!(
     _ZNSt3__118__apply_tuple_implB8ne190107IRZN2DB13SystemLogBaseINS1_21BlobStorageLogElementEE7startupEvEUlvE_RNS_5tupleIJEEETpTnmJEEEDcOT_OT0_NS_15__tuple_indicesIJXspT1_EEEE,
-    "decltype(auto) std::__1::__apply_tuple_impl[abi:ne190107]<DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&, >(DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&, std::__1::__tuple_indices<()...>)"
+    "decltype(auto) std::__1::__apply_tuple_impl[abi:ne190107]<DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&>(DB::SystemLogBase<DB::BlobStorageLogElement>::startup()::{lambda()#1}&, std::__1::tuple<>&, std::__1::__tuple_indices<()...>)"
+);
+
+// An empty argument pack after other template arguments prints nothing,
+// not a trailing comma.
+demangles!(_Z1f1SIiJEE, "f(S<int>)");
+demangles!(
+    _ZN4llvm11PassManagerINS_8FunctionENS_15AnalysisManagerIS1_JEEEJEE3runERS1_RS3_,
+    "llvm::PassManager<llvm::Function, llvm::AnalysisManager<llvm::Function> >::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&)"
 );
 
 demangles!(
