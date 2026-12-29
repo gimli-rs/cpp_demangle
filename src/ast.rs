@@ -5674,14 +5674,16 @@ where
         ctx.push_demangle_node(DemangleNodeType::TemplateArgs);
         let mut need_comma = false;
         for arg_index in 0..self.args.len() {
-            if need_comma {
+            // An empty argument pack prints nothing, so it needs no comma.
+            let is_empty_pack = self.args[arg_index].is_empty_pack();
+            if need_comma && !is_empty_pack {
                 write!(ctx, ", ")?;
             }
             if let Some(ref mut scope) = scope {
                 scope.in_arg = Some((arg_index, self));
             }
             self.args[arg_index].demangle(ctx, scope)?;
-            need_comma = true;
+            need_comma |= !is_empty_pack;
         }
 
         if let Some(ref mut scope) = scope {
@@ -5744,6 +5746,18 @@ pub enum TemplateArg {
 
     /// A <template-param-decl> followed by an additional <template-arg>.
     ParamDecl(TemplateParamDecl, Box<TemplateArg>),
+}
+
+impl TemplateArg {
+    /// Whether this is an argument pack with no arguments in it, which is
+    /// printed as nothing at all.
+    fn is_empty_pack(&self) -> bool {
+        match *self {
+            TemplateArg::ArgPack(ref args) => args.iter().all(TemplateArg::is_empty_pack),
+            TemplateArg::ParamDecl(_, ref arg) => arg.is_empty_pack(),
+            _ => false,
+        }
+    }
 }
 
 impl Parse for TemplateArg {
@@ -5813,11 +5827,12 @@ where
                 ctx.is_template_argument_pack = true;
                 let mut need_comma = false;
                 for arg in &args[..] {
-                    if need_comma {
+                    let is_empty_pack = arg.is_empty_pack();
+                    if need_comma && !is_empty_pack {
                         write!(ctx, ", ")?;
                     }
                     arg.demangle(ctx, scope)?;
-                    need_comma = true;
+                    need_comma |= !is_empty_pack;
                 }
                 Ok(())
             }

@@ -20,7 +20,8 @@ Released YYYY/MM/DD
 
 ## Fixed
 
-* TODO (or remove section if none)
+* An empty argument pack after other template arguments no longer prints a
+  trailing comma, e.g. `S<int>` instead of `S<int, >`.
 
 ## Security
 
