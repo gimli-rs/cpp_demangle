@@ -1561,8 +1561,13 @@ where
             let (scope, function_args) =
                 if let Some(template_args) = name.get_template_args(ctx.subs) {
                     let scope = scope.push(template_args);
-                    let function_args = FunctionArgListAndReturnType::new(&fun_ty.0);
-                    (scope, function_args as &dyn DemangleAsInner<W>)
+                    let function_args: &dyn DemangleAsInner<W> =
+                        if name.is_ctor_dtor_conversion(ctx.subs) {
+                            FunctionArgList::new(&fun_ty.0)
+                        } else {
+                            FunctionArgListAndReturnType::new(&fun_ty.0)
+                        };
+                    (scope, function_args)
                 } else {
                     let function_args = FunctionArgList::new(&fun_ty.0);
                     (scope, function_args as &dyn DemangleAsInner<W>)
